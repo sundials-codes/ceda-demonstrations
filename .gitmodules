@@ -1,6 +1,8 @@
 [submodule "deps/sundials"]
 	path = deps/sundials
 	url = git@github.com:LLNL/sundials.git
-[submodule "deps/gkylzero"]
-	path = deps/gkylzero
-	url = git@github.com:ammarhakim/gkylzero.git
+	branch = dee_fixes2
+[submodule "deps/gkeyll"]
+	path = deps/gkeyll
+	url = git@github.com:gkeyllorg/gkeyll.git
+	branch = sundials-diag_dom_eig
