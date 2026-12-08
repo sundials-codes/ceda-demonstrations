@@ -15,7 +15,7 @@ The following steps describe how to build the demonstration code in a Linux or O
 To obtain the code, clone this repository with Git:
 
 ```bash
- git clone https://github.com/sundials-codes/ceda-demonstrations.git
+git clone https://github.com/sundials-codes/ceda-demonstrations.git
 ```
 
 
@@ -39,9 +39,9 @@ The codes in this repository depend on two external libraries:
 If these are not already available on your system, they may be cloned from GitHub as submodules.  After cloning this repository using the command above, you can retrieve these submodules via:
 
 ```bash
- cd ceda-demonstrations/deps
- git submodule init
- git submodule update
+cd ceda-demonstrations/deps
+git submodule init
+git submodule update
 ```
 
 We note that a particular benefit of retrieving these dependencies using the submodules is that these point to specific revisions of both libraries that are known to work correctly with the codes in this repository.
@@ -66,20 +66,34 @@ To install Gkeyll's dependencies, from the top-level folder for this repository,
 export GKYLSOFT=$PWD/deps/gkylsoft
 export SUNDIALS_INSTALL=$PWD/deps/sundials-install
 cd deps/gkeyll/install-deps
-./mkdeps.sh CC=gcc CXX=g++ FC=gfortran --prefix="$GKYLSOFT" --build-superlu=yes --build-openmpi=yes --build-openblas=yes
+./mkdeps.sh CC=gcc CXX=g++ FC=gfortran \ 
+    --prefix="$GKYLSOFT" \ 
+    --build-superlu=yes \
+    --build-openmpi=yes \
+    --build-openblas=yes
 ```
 
 *Note: the `mkdeps.sh` command may fail with some more recent versions of CMake.  If that occurs, edit line 32 in `deps/gkeyll/install-deps/build-superlu.sh` to:*
 
 ```bash
-cmake .. -DCMAKE_C_FLAGS="-g -O3 -fPIC" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_INSTALL_LIBDIR=lib -Denable_tests=NO -Denable_internal_blaslib=NO -DXSDK_ENABLE_Fortran=NO -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake -DCMAKE_C_FLAGS="-g -O3 -fPIC" \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DCMAKE_INSTALL_LIBDIR=lib \
+      -Denable_tests=NO \
+      -Denable_internal_blaslib=NO \
+      -DXSDK_ENABLE_Fortran=NO \
+      -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ..
 ```
 
 *Note: we've experienced OpenBLAS build failures on some Linux systems when using the `mkdeps.sh` command above.  If that occurs, you can omit that from the dependency build,
 
 ```bash
 cd deps/gkeyll/install-deps
-./mkdeps.sh CC=gcc CXX=g++ FC=gfortran --prefix="$GKYLSOFT" --build-superlu=yes --build-openmpi=yes
+./mkdeps.sh CC=gcc CXX=g++ FC=gfortran \
+    --prefix="$GKYLSOFT" \
+    --build-superlu=yes \
+    --build-openmpi=yes
 ```
 
 you should install OpenBLAS and LAPACK separately on your system (e.g., using `apt-get` or `yum`), and ensure that SuperLU uses the system BLAS installation if required. In the subsequent Gkeyll `configure` line you should manually specify the corresponding include and library locations, as described below.
@@ -117,9 +131,12 @@ To install Gkeyll with SUNDIALS support enabled, from the top-level folder for t
 
 ```bash
 cd deps/gkeyll
-./configure CC=gcc --prefix="$GKYLSOFT" --use-mpi=yes \
-    --mpi-inc="$MPI_ROOT/include" --mpi-lib="$MPI_ROOT/lib" \
-    --use-sundials=yes --sundials-inc="$SUNDIALS_INSTALL/include" \
+./configure CC=gcc --prefix="$GKYLSOFT" \
+    --use-mpi=yes \
+    --mpi-inc="$MPI_ROOT/include" \
+    --mpi-lib="$MPI_ROOT/lib" \
+    --use-sundials=yes \
+    --sundials-inc="$SUNDIALS_INSTALL/include" \
     --sundials-lib="$SUNDIALS_INSTALL/lib"
 make -j install
 ```
@@ -129,11 +146,15 @@ The `--use-sundials=yes` option enables the `GKYL_HAVE_SUNDIALS` preprocessor de
 If OpenBLAS was installed separately as described above, replace the `configure` command with, e.g.,
 
 ```bash
-./configure CC=gcc --prefix="$GKYLSOFT" --use-mpi=yes \
-    --mpi-inc="$MPI_ROOT/include" --mpi-lib="$MPI_ROOT/lib" \
-    --use-sundials=yes --sundials-inc="$SUNDIALS_INSTALL/include" \
+./configure CC=gcc --prefix="$GKYLSOFT" \
+    --use-mpi=yes \
+    --mpi-inc="$MPI_ROOT/include" \
+    --mpi-lib="$MPI_ROOT/lib" \
+    --use-sundials=yes \
+    --sundials-inc="$SUNDIALS_INSTALL/include" \
     --sundials-lib="$SUNDIALS_INSTALL/lib" \
-    --lapack-lib=/usr/lib/x86_64-linux-gnu/ --lapack-lib-name=lapacke \
+    --lapack-lib=/usr/lib/x86_64-linux-gnu/ \
+    --lapack-lib-name=lapacke \
     --lapack-inc=/usr/include/
 ```
 
