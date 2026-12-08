@@ -1,13 +1,18 @@
 # -*- makefile-gmake -*-
 
-# Makefile for C input files located outside of the gkeyll/ repository.
+# Sample Makefile to use installed gkeyll library: copy and modify
+# for your needs
+
+# Obtain the git commit ID.
+GIT_COMMIT_HASH := "$(shell git describe --dirty=+ --always --tags)"
 
 ARCH_FLAGS ?= -march=native
 CUDA_ARCH ?= 70
 # Warning flags: -Wall -Wno-unused-variable -Wno-unused-function -Wno-missing-braces
 CFLAGS ?= -O3 -g -ffast-math -fPIC -MMD -MP
-LDFLAGS = 
-PREFIX ?= ${HOME}/gkylsoft
+LDFLAGS =
+PREFIX = ${PWD}/../deps/gkylsoft
+SUN_PREFIX = $(shell dirname ${PREFIX})
 
 # determine OS we are running on
 UNAME = $(shell uname)
@@ -36,6 +41,16 @@ CFLAGS = -O3 -g -ffast-math -I.
 G0_INC_DIR = ${PREFIX}/gkeyll/include
 G0_LIB_DIR = ${PREFIX}/gkeyll/lib
 G0_LIB = ${FIN_APP_LIB}
+
+SUNDIALS_INC_DIR = ${SUN_PREFIX}/sundials-install/include
+ifeq ($(UNAME_S),Linux)
+	SUNDIALS_LIB_DIR = ${SUN_PREFIX}/sundials-install/lib64
+else
+	SUNDIALS_LIB_DIR = ${SUN_PREFIX}/sundials-install/lib
+endif
+
+SUNDIALS_LIB = -lsundials_arkode -lsundials_core -lsundials_sundomeigestpower
+SUNDIALS_RPATH = -Wl,-rpath,${SUNDIALS_LIB_DIR}
 
 USING_NVCC =
 NVCC_FLAGS =
@@ -67,7 +82,7 @@ endif
 
 # Read MPI paths and flags if needed 
 USING_MPI =
-MPI_RPATH = 
+MPI_RPATH =
 MPI_INC_DIR = zero # dummy
 MPI_LIB_DIR = .
 ifeq (${USE_MPI}, 1)
@@ -115,8 +130,8 @@ ifdef USING_NVCC
 endif
 endif
 
-# Read LUA paths and flags if needed 
-LUA_RPATH = 
+# Read LUA paths and flags if needed
+LUA_RPATH =
 LUA_INC_DIR = zero # dummy
 LUA_LIB_DIR = .
 ifeq (${USE_LUA}, 1)
@@ -128,9 +143,9 @@ ifeq (${USE_LUA}, 1)
 	CFLAGS += -DGKYL_HAVE_LUA
 endif
 
-INCLUDES = -I${G0_INC_DIR} -I${LAPACK_INC_DIR} -I${SUPERLU_INC_DIR} -I${MPI_INC_DIR} -I${LUA_INC_DIR} -I${NCCL_INC_DIR} -I${CUDSS_INC_DIR}
-LIB_DIRS = -L${LAPACK_LIB_DIR} -L${SUPERLU_LIB_DIR} -L${MPI_LIB_DIR} -L${LUA_LIB_DIR} -L${NCCL_LIB_DIR} -L${CUDSS_LIB_DIR}
-EXT_LIBS = ${LAPACK_LIBS} ${SUPERLU_LIBS} ${MPI_RPATH} ${MPI_LIBS} ${LUA_RPATH} ${LUA_LIBS} ${NCCL_LIBS} ${CUDSS_RPATH} ${CUDSS_LIBS} -lm -lpthread -ldl
+INCLUDES = -I${G0_INC_DIR} -I${SUNDIALS_INC_DIR} -I${LAPACK_INC_DIR} -I${SUPERLU_INC_DIR} -I${MPI_INC_DIR} -I${LUA_INC_DIR} -I${NCCL_INC_DIR} -I${CUDSS_INC_DIR}
+LIB_DIRS = -L${SUNDIALS_LIB_DIR} -L${LAPACK_LIB_DIR} -L${SUPERLU_LIB_DIR} -L${MPI_LIB_DIR} -L${LUA_LIB_DIR} -L${NCCL_LIB_DIR} -L${CUDSS_LIB_DIR}
+EXT_LIBS = ${LAPACK_LIBS} ${SUNDIALS_LIB} ${SUNDIALS_RPATH} ${SUPERLU_LIBS} ${MPI_RPATH} ${MPI_LIBS} ${LUA_RPATH} ${LUA_LIBS} ${NCCL_LIBS} ${CUDSS_RPATH} ${CUDSS_LIBS} -lm -lpthread -ldl
 
 # Find all .c files and generate corresponding executable names
 SRCS := $(wildcard *.c)
@@ -155,3 +170,6 @@ $(BINS): %: %.c
 
 clean:
 	rm -rf $(BINS) *.d wk
+
+clean:
+	rm -rf gk_diffusion_1x1v_p1 gk_diffusion_1x1v_p1.dSYM *.gkyl *.o *.pdf

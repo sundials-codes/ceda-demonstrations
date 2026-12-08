@@ -53,6 +53,7 @@ build
 
 # GkylZero example output files
 *.gkyl
+*-stat.json
 
 # Installed test folder
 bin/
