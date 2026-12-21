@@ -1,7 +1,7 @@
 [submodule "deps/sundials"]
 	path = deps/sundials
 	url = git@github.com:LLNL/sundials.git
-	branch = dee_fixes2
+	branch = dee_fixes
 [submodule "deps/gkeyll"]
 	path = deps/gkeyll
 	url = git@github.com:gkeyllorg/gkeyll.git
